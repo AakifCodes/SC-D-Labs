@@ -1,0 +1,8 @@
+resource_id,name,resource_type,location,available
+R001,ICU-01,ICU,ICU-1,True
+R002,ICU-02,ICU,ICU-1,True
+R003,ER-01,Emergency,ER,True
+R004,ER-02,Emergency,ER,True
+R005,BED-01,General,Ward-A,True
+R006,BED-02,General,Ward-A,True
+R007,BED-03,General,Ward-B,True

@@ -1,0 +1,20 @@
+classDiagram
+class Patient { +str patient_id +str name +str urgency +str specialty +str resource_type +int priority_score +int waiting_time_hours }
+class Doctor { +str doctor_id +str name +str specialty +bool available +int current_workload }
+class Resource { +str resource_id +str name +str resource_type +str location +bool available }
+class Allocation { +str patient_id +Optional~str~ doctor_id +Optional~str~ resource_id +str algorithm +float cost +str status }
+class PriorityService { +calculate(patient: Patient) int +rank(patients) list~Patient~ }
+class ConstraintEngine { +eligible_doctors(patient, doctors) list~Doctor~ +eligible_resources(patient, resources) list~Resource~ +is_feasible(...) bool }
+class SearchEngine { +ucs(...) SearchResult +a_star(...) SearchResult }
+class AllocationAgent { +recommend(patients, doctors, resources, algorithm) list~Allocation~ }
+class DataLoader { +load_patients(path: str) list~Patient~ +load_doctors(path: str) list~Doctor~ +load_resources(path: str) list~Resource~ }
+AllocationAgent --> PriorityService
+AllocationAgent --> ConstraintEngine
+AllocationAgent --> Patient
+AllocationAgent --> Doctor
+AllocationAgent --> Resource
+AllocationAgent --> Allocation
+SearchEngine --> AllocationAgent
+DataLoader --> Patient
+DataLoader --> Doctor
+DataLoader --> Resource

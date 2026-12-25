@@ -1,0 +1,6 @@
+doctor_id,name,specialty,available,current_workload
+D001,Dr-001,Cardiology,True,2
+D002,Dr-002,Neurology,True,1
+D003,Dr-003,Orthopedics,True,3
+D004,Dr-004,Dermatology,True,1
+D005,Dr-005,Cardiology,False,4

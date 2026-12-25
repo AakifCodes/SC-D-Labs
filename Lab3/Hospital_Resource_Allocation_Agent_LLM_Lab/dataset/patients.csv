@@ -1,0 +1,11 @@
+patient_id,name,urgency,specialty,resource_type,priority_score,waiting_time_hours
+P001,Patient-001,Critical,Cardiology,ICU,95,4
+P002,Patient-002,High,Neurology,ICU,80,3
+P003,Patient-003,Medium,Orthopedics,General,55,2
+P004,Patient-004,High,Cardiology,Emergency,82,5
+P005,Patient-005,Low,Dermatology,General,25,1
+P006,Patient-006,Critical,Neurology,ICU,97,1
+P007,Patient-007,Medium,Cardiology,General,60,6
+P008,Patient-008,High,Orthopedics,Emergency,78,4
+P009,Patient-009,Low,Neurology,General,20,2
+P010,Patient-010,Medium,Cardiology,Emergency,63,3
