@@ -1,0 +1,42 @@
+@startuml application_flowchart
+start
+:Application Starts\n(Init SQLite DB & Seed if Empty);
+:User Loads Sample Data or\nEnters Courses, Instructors,\nRooms, Sections & Time Slots;
+:Validate Input Data\n(Pydantic + Domain Pre-check);
+if (Inputs Valid?) then (No)
+  :Display Input Validation\nErrors to User;
+  stop
+else (Yes)
+endif
+
+:Invoke OR-Tools CP-SAT\nScheduling Engine\n(Hard Constraints + Soft Strategy);
+:Evaluate Hard Constraints\n(C1-C6 & Partial Time Overlaps);
+if (Feasible Schedule Found?) then (No)
+  :Report INFEASIBLE Status\n& Diagnostic Explanations;
+  stop
+else (Yes)
+endif
+
+:Run Independent Conflict\nValidation Engine (ConstraintValidator);
+if (Validation Passed\n(0 Conflicts)?) then (No)
+  :Flag Version INVALID\nDisplay Conflict Report;
+else (Yes)
+  :Display Weekly / Filtered\nTimetable Grid + Quality Score;
+  repeat
+    :Optional User Action;
+    if (Edit Entry Manually\nor Confirm AI Suggestion?) then (Yes)
+      :Validate Proposed Change\nAgainst All 6 Constraints;
+      if (Change Valid?) then (No)
+        :Reject Edit & Display\nConflict Details;
+      else (Yes)
+        :Persist Updated Entry\nRe-validate Timetable;
+      endif
+    else (No)
+    endif
+  repeat while (More Edits?) is (Yes)
+
+  :Save Timetable Version\n(Eligible for Approval Only if Valid);
+  :Export Timetable to\nCSV or PDF;
+endif
+stop
+@enduml

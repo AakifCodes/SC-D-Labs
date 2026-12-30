@@ -1,0 +1,49 @@
+@startuml use_case_diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Academic Administrator\n/ Scheduler" as Admin
+actor "Department Head\n/ Reviewer" as Reviewer
+actor "AI Provider\n(LLM / Fallback)" as AIProvider
+
+rectangle "Smart University Timetable Generator" {
+  usecase "UC01: Manage Courses" as UC01
+  usecase "UC02: Manage Instructors\n& Availability" as UC02
+  usecase "UC03: Manage Classrooms" as UC03
+  usecase "UC04: Manage Student Sections" as UC04
+  usecase "UC05: Configure Scheduling\nDays & Time Slots" as UC05
+  usecase "UC06: Generate Timetable\nAutomatically (CP-SAT)" as UC06
+  usecase "UC07: View Weekly / Filtered\nTimetables" as UC07
+  usecase "UC08: Edit Timetable Entry" as UC08
+  usecase "UC09: Validate Timetable\n& View Conflict Report" as UC09
+  usecase "UC10: Save, Approve &\nRestore Versions" as UC10
+  usecase "UC11: Export Timetable\n(CSV / PDF)" as UC11
+  usecase "UC12: Use AI Timetable\nAssistant" as UC12
+  usecase "UC13: Load Demo Scenarios\n/ Reset Sample Data" as UC13
+}
+
+Admin --> UC01
+Admin --> UC02
+Admin --> UC03
+Admin --> UC04
+Admin --> UC05
+Admin --> UC06
+Admin --> UC07
+Admin --> UC08
+Admin --> UC09
+Admin --> UC10
+Admin --> UC11
+Admin --> UC12
+Admin --> UC13
+
+Reviewer --> UC07
+Reviewer --> UC09
+Reviewer --> UC11
+
+UC06 ..> UC09 : <<include>>
+UC08 ..> UC09 : <<include>>
+UC10 ..> UC09 : <<include>>
+UC12 ..> UC09 : <<include>>
+UC12 --> AIProvider
+@enduml

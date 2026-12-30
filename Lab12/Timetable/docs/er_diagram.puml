@@ -1,0 +1,134 @@
+@startuml er_diagram
+hide circle
+skinparam linetype ortho
+
+entity "student_sections" as sections {
+  * id : INTEGER <<PK>>
+  --
+  * code : VARCHAR(30) <<UNIQUE>>
+  * name : VARCHAR(120)
+  * department : VARCHAR(100)
+  * semester : INTEGER
+  * student_count : INTEGER
+  * created_at : DATETIME
+}
+
+entity "instructors" as instructors {
+  * id : INTEGER <<PK>>
+  --
+  * employee_code : VARCHAR(30) <<UNIQUE>>
+  * name : VARCHAR(120)
+  email : VARCHAR(150) <<UNIQUE>>
+  * department : VARCHAR(100)
+  * max_daily_hours : INTEGER
+  * created_at : DATETIME
+}
+
+entity "classrooms" as classrooms {
+  * id : INTEGER <<PK>>
+  --
+  * room_number : VARCHAR(40) <<UNIQUE>>
+  * building : VARCHAR(100)
+  * capacity : INTEGER
+  * room_type : VARCHAR(30)
+  * is_available : BOOLEAN
+  * created_at : DATETIME
+}
+
+entity "courses" as courses {
+  * id : INTEGER <<PK>>
+  --
+  * course_code : VARCHAR(30) <<UNIQUE>>
+  * title : VARCHAR(160)
+  * credit_hours : INTEGER
+  * weekly_sessions : INTEGER
+  * session_duration_minutes : INTEGER
+  * is_lab : BOOLEAN
+  * required_room_type : VARCHAR(30)
+  * instructor_id : INTEGER <<FK>>
+  * section_id : INTEGER <<FK>>
+  * created_at : DATETIME
+}
+
+entity "time_slots" as slots {
+  * id : INTEGER <<PK>>
+  --
+  * day : VARCHAR(20)
+  * start_time : VARCHAR(5)
+  * end_time : VARCHAR(5)
+  * label : VARCHAR(60)
+  * is_break : BOOLEAN
+  * slot_order : INTEGER
+}
+
+entity "instructor_availability" as availability {
+  * id : INTEGER <<PK>>
+  --
+  * instructor_id : INTEGER <<FK>>
+  * time_slot_id : INTEGER <<FK>>
+  * is_available : BOOLEAN
+  * is_preferred : BOOLEAN
+}
+
+entity "timetable_versions" as versions {
+  * id : INTEGER <<PK>>
+  --
+  * name : VARCHAR(120)
+  description : TEXT
+  * status : VARCHAR(30)
+  * strategy : VARCHAR(40)
+  * solver_status : VARCHAR(30)
+  * solve_time_ms : FLOAT
+  * quality_score : FLOAT
+  baseline_score : FLOAT
+  * conflict_count : INTEGER
+  * is_active : BOOLEAN
+  * is_approved : BOOLEAN
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "timetable_entries" as entries {
+  * id : INTEGER <<PK>>
+  --
+  * version_id : INTEGER <<FK>>
+  * course_id : INTEGER <<FK>>
+  * instructor_id : INTEGER <<FK>>
+  * classroom_id : INTEGER <<FK>>
+  * section_id : INTEGER <<FK>>
+  * session_number : INTEGER
+  * day : VARCHAR(20)
+  * start_time : VARCHAR(5)
+  * end_time : VARCHAR(5)
+  * is_manual_override : BOOLEAN
+  notes : VARCHAR(255)
+}
+
+entity "application_settings" as settings {
+  * id : INTEGER <<PK>>
+  --
+  * key : VARCHAR(80) <<UNIQUE>>
+  * value : TEXT
+  description : VARCHAR(255)
+  * updated_at : DATETIME
+}
+
+entity "activity_logs" as logs {
+  * id : INTEGER <<PK>>
+  --
+  * event_type : VARCHAR(50)
+  * message : VARCHAR(300)
+  * severity : VARCHAR(20)
+  * created_at : DATETIME
+}
+
+sections ||--o{ courses : "has"
+instructors ||--o{ courses : "teaches"
+instructors ||--o{ availability : "declares"
+slots ||--o{ availability : "configures"
+versions ||--o{ entries : "contains"
+courses ||--o{ entries : "scheduled in"
+instructors ||--o{ entries : "assigned to"
+classrooms ||--o{ entries : "hosts"
+sections ||--o{ entries : "attends"
+@enduml

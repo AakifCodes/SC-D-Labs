@@ -1,0 +1,125 @@
+{
+  "metadata": {
+    "name": "University CS & SE Sample Dataset",
+    "version": "1.0.0",
+    "description": "Realistic academic dataset with 10 courses (including 3 lab courses), 5 instructors, 5 classrooms (2 labs), 3 student sections, and 5 working days with configurable slots and a break period."
+  },
+  "working_days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+  "time_slots": [
+    {"day": "Monday", "start_time": "08:30", "end_time": "09:30", "label": "Slot 1", "is_break": false, "slot_order": 1},
+    {"day": "Monday", "start_time": "09:30", "end_time": "10:30", "label": "Slot 2", "is_break": false, "slot_order": 2},
+    {"day": "Monday", "start_time": "10:30", "end_time": "11:30", "label": "Slot 3", "is_break": false, "slot_order": 3},
+    {"day": "Monday", "start_time": "11:30", "end_time": "12:30", "label": "Slot 4", "is_break": false, "slot_order": 4},
+    {"day": "Monday", "start_time": "12:30", "end_time": "13:30", "label": "Lunch Break", "is_break": true, "slot_order": 5},
+    {"day": "Monday", "start_time": "13:30", "end_time": "14:30", "label": "Slot 5", "is_break": false, "slot_order": 6},
+    {"day": "Monday", "start_time": "14:30", "end_time": "15:30", "label": "Slot 6", "is_break": false, "slot_order": 7},
+
+    {"day": "Tuesday", "start_time": "08:30", "end_time": "09:30", "label": "Slot 1", "is_break": false, "slot_order": 1},
+    {"day": "Tuesday", "start_time": "09:30", "end_time": "10:30", "label": "Slot 2", "is_break": false, "slot_order": 2},
+    {"day": "Tuesday", "start_time": "10:30", "end_time": "11:30", "label": "Slot 3", "is_break": false, "slot_order": 3},
+    {"day": "Tuesday", "start_time": "11:30", "end_time": "12:30", "label": "Slot 4", "is_break": false, "slot_order": 4},
+    {"day": "Tuesday", "start_time": "12:30", "end_time": "13:30", "label": "Lunch Break", "is_break": true, "slot_order": 5},
+    {"day": "Tuesday", "start_time": "13:30", "end_time": "14:30", "label": "Slot 5", "is_break": false, "slot_order": 6},
+    {"day": "Tuesday", "start_time": "14:30", "end_time": "15:30", "label": "Slot 6", "is_break": false, "slot_order": 7},
+
+    {"day": "Wednesday", "start_time": "08:30", "end_time": "09:30", "label": "Slot 1", "is_break": false, "slot_order": 1},
+    {"day": "Wednesday", "start_time": "09:30", "end_time": "10:30", "label": "Slot 2", "is_break": false, "slot_order": 2},
+    {"day": "Wednesday", "start_time": "10:30", "end_time": "11:30", "label": "Slot 3", "is_break": false, "slot_order": 3},
+    {"day": "Wednesday", "start_time": "11:30", "end_time": "12:30", "label": "Slot 4", "is_break": false, "slot_order": 4},
+    {"day": "Wednesday", "start_time": "12:30", "end_time": "13:30", "label": "Lunch Break", "is_break": true, "slot_order": 5},
+    {"day": "Wednesday", "start_time": "13:30", "end_time": "14:30", "label": "Slot 5", "is_break": false, "slot_order": 6},
+    {"day": "Wednesday", "start_time": "14:30", "end_time": "15:30", "label": "Slot 6", "is_break": false, "slot_order": 7},
+
+    {"day": "Thursday", "start_time": "08:30", "end_time": "09:30", "label": "Slot 1", "is_break": false, "slot_order": 1},
+    {"day": "Thursday", "start_time": "09:30", "end_time": "10:30", "label": "Slot 2", "is_break": false, "slot_order": 2},
+    {"day": "Thursday", "start_time": "10:30", "end_time": "11:30", "label": "Slot 3", "is_break": false, "slot_order": 3},
+    {"day": "Thursday", "start_time": "11:30", "end_time": "12:30", "label": "Slot 4", "is_break": false, "slot_order": 4},
+    {"day": "Thursday", "start_time": "12:30", "end_time": "13:30", "label": "Lunch Break", "is_break": true, "slot_order": 5},
+    {"day": "Thursday", "start_time": "13:30", "end_time": "14:30", "label": "Slot 5", "is_break": false, "slot_order": 6},
+    {"day": "Thursday", "start_time": "14:30", "end_time": "15:30", "label": "Slot 6", "is_break": false, "slot_order": 7},
+
+    {"day": "Friday", "start_time": "08:30", "end_time": "09:30", "label": "Slot 1", "is_break": false, "slot_order": 1},
+    {"day": "Friday", "start_time": "09:30", "end_time": "10:30", "label": "Slot 2", "is_break": false, "slot_order": 2},
+    {"day": "Friday", "start_time": "10:30", "end_time": "11:30", "label": "Slot 3", "is_break": false, "slot_order": 3},
+    {"day": "Friday", "start_time": "11:30", "end_time": "12:30", "label": "Slot 4", "is_break": false, "slot_order": 4},
+    {"day": "Friday", "start_time": "12:30", "end_time": "13:30", "label": "Lunch Break", "is_break": true, "slot_order": 5},
+    {"day": "Friday", "start_time": "13:30", "end_time": "14:30", "label": "Slot 5", "is_break": false, "slot_order": 6},
+    {"day": "Friday", "start_time": "14:30", "end_time": "15:30", "label": "Slot 6", "is_break": false, "slot_order": 7}
+  ],
+  "student_sections": [
+    {"code": "SE-4A", "name": "Software Engineering 4A", "department": "Software Engineering", "semester": 4, "student_count": 42},
+    {"code": "SE-4B", "name": "Software Engineering 4B", "department": "Software Engineering", "semester": 4, "student_count": 38},
+    {"code": "CS-2A", "name": "Computer Science 2A", "department": "Computer Science", "semester": 2, "student_count": 55}
+  ],
+  "classrooms": [
+    {"room_number": "R-101", "building": "Academic Block A", "capacity": 60, "room_type": "Lecture Room", "is_available": true},
+    {"room_number": "R-102", "building": "Academic Block A", "capacity": 45, "room_type": "Lecture Room", "is_available": true},
+    {"room_number": "R-201", "building": "Academic Block B", "capacity": 35, "room_type": "Lecture Room", "is_available": true},
+    {"room_number": "LAB-1", "building": "Computing Wing", "capacity": 45, "room_type": "Laboratory", "is_available": true},
+    {"room_number": "LAB-2", "building": "Computing Wing", "capacity": 60, "room_type": "Laboratory", "is_available": true}
+  ],
+  "instructors": [
+    {
+      "employee_code": "INS-001",
+      "name": "Dr. Ayesha Khan",
+      "email": "ayesha.khan@university.edu",
+      "department": "Software Engineering",
+      "unavailable_rules": [
+        {"day": "Friday", "start_times": ["13:30", "14:30"]}
+      ],
+      "preferred_slots": ["08:30", "09:30", "10:30"]
+    },
+    {
+      "employee_code": "INS-002",
+      "name": "Prof. Bilal Ahmed",
+      "email": "bilal.ahmed@university.edu",
+      "department": "Software Engineering",
+      "unavailable_rules": [
+        {"day": "Wednesday", "start_times": ["08:30", "09:30"]}
+      ],
+      "preferred_slots": ["09:30", "10:30", "11:30"]
+    },
+    {
+      "employee_code": "INS-003",
+      "name": "Dr. Sara Malik",
+      "email": "sara.malik@university.edu",
+      "department": "Computer Science",
+      "unavailable_rules": [
+        {"day": "Monday", "start_times": ["14:30"]}
+      ],
+      "preferred_slots": ["08:30", "09:30", "10:30", "11:30"]
+    },
+    {
+      "employee_code": "INS-004",
+      "name": "Engr. Omar Farooq",
+      "email": "omar.farooq@university.edu",
+      "department": "Computer Science",
+      "unavailable_rules": [
+        {"day": "Thursday", "start_times": ["08:30"]}
+      ],
+      "preferred_slots": ["10:30", "11:30", "13:30", "14:30"]
+    },
+    {
+      "employee_code": "INS-005",
+      "name": "Dr. Hina Siddiqui",
+      "email": "hina.siddiqui@university.edu",
+      "department": "Artificial Intelligence",
+      "unavailable_rules": [
+        {"day": "Tuesday", "start_times": ["14:30"]}
+      ],
+      "preferred_slots": ["08:30", "09:30", "13:30"]
+    }
+  ],
+  "courses": [
+    {"course_code": "SE201", "title": "Software Design & Architecture", "credit_hours": 3, "weekly_sessions": 2, "session_duration_minutes": 60, "is_lab": false, "required_room_type": "Lecture Room", "instructor_code": "INS-001", "section_code": "SE-4A"},
+    {"course_code": "SE201L", "title": "Software Design Lab", "credit_hours": 1, "weekly_sessions": 1, "session_duration_minutes": 120, "is_lab": true, "required_room_type": "Laboratory", "instructor_code": "INS-001", "section_code": "SE-4A"},
+    {"course_code": "DB202", "title": "Database Systems", "credit_hours": 3, "weekly_sessions": 2, "session_duration_minutes": 60, "is_lab": false, "required_room_type": "Lecture Room", "instructor_code": "INS-002", "section_code": "SE-4A"},
+    {"course_code": "DB202L", "title": "Database Systems Lab", "credit_hours": 1, "weekly_sessions": 1, "session_duration_minutes": 120, "is_lab": true, "required_room_type": "Laboratory", "instructor_code": "INS-002", "section_code": "SE-4A"},
+    {"course_code": "CS203", "title": "Data Structures & Algorithms", "credit_hours": 3, "weekly_sessions": 2, "session_duration_minutes": 60, "is_lab": false, "required_room_type": "Lecture Room", "instructor_code": "INS-003", "section_code": "SE-4B"},
+    {"course_code": "SE204", "title": "Requirements Engineering", "credit_hours": 3, "weekly_sessions": 2, "session_duration_minutes": 60, "is_lab": false, "required_room_type": "Lecture Room", "instructor_code": "INS-001", "section_code": "SE-4B"},
+    {"course_code": "NW301", "title": "Computer Networks", "credit_hours": 3, "weekly_sessions": 2, "session_duration_minutes": 60, "is_lab": false, "required_room_type": "Lecture Room", "instructor_code": "INS-004", "section_code": "SE-4B"},
+    {"course_code": "NW301L", "title": "Computer Networks Lab", "credit_hours": 1, "weekly_sessions": 1, "session_duration_minutes": 120, "is_lab": true, "required_room_type": "Laboratory", "instructor_code": "INS-004", "section_code": "SE-4B"},
+    {"course_code": "AI101", "title": "Introduction to Artificial Intelligence", "credit_hours": 3, "weekly_sessions": 2, "session_duration_minutes": 60, "is_lab": false, "required_room_type": "Lecture Room", "instructor_code": "INS-005", "section_code": "CS-2A"},
+    {"course_code": "MT102", "title": "Discrete Mathematics", "credit_hours": 3, "weekly_sessions": 2, "session_duration_minutes": 60, "is_lab": false, "required_room_type": "Lecture Room", "instructor_code": "INS-005", "section_code": "CS-2A"}
+  ]
+}

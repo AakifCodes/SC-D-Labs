@@ -1,0 +1,190 @@
+@startuml class_diagram
+skinparam classAttributeIconSize 0
+
+package "Domain Layer" {
+  class CourseDomain {
+    +id: int
+    +course_code: str
+    +title: str
+    +weekly_sessions: int
+    +session_duration_minutes: int
+    +is_lab: bool
+    +required_room_type: str
+    +instructor_id: int
+    +section_id: int
+  }
+  class InstructorDomain {
+    +id: int
+    +employee_code: str
+    +name: str
+    +unavailable_slot_ids: set[int]
+    +preferred_slot_ids: set[int]
+  }
+  class ClassroomDomain {
+    +id: int
+    +room_number: str
+    +capacity: int
+    +room_type: str
+    +is_available: bool
+  }
+  class StudentSectionDomain {
+    +id: int
+    +code: str
+    +name: str
+    +student_count: int
+  }
+  class TimeSlotDomain {
+    +id: int
+    +day: str
+    +start_time: str
+    +end_time: str
+    +is_break: bool
+    +start_minutes(): int
+    +end_minutes(): int
+    +overlaps(other): bool
+  }
+  class TimetableEntryDomain {
+    +id: Optional[int]
+    +course_id: int
+    +instructor_id: int
+    +classroom_id: int
+    +section_id: int
+    +session_number: int
+    +day: str
+    +start_time: str
+    +end_time: str
+    +overlaps(other): bool
+  }
+  class TimetableDomain {
+    +version_id: Optional[int]
+    +name: str
+    +entries: list[TimetableEntryDomain]
+  }
+  class Conflict {
+    +conflict_type: str
+    +severity: str
+    +message: str
+    +entry_ids: list[int]
+    +suggestion: str
+  }
+  class ValidationReport {
+    +is_valid: bool
+    +conflict_count: int
+    +conflicts: list[Conflict]
+    +checked_rules: list[str]
+  }
+}
+
+package "Scheduling Engine (Strategy + Factory)" {
+  abstract class SchedulingStrategy {
+    +name: str
+    +get_weights(): OptimizationWeights
+    +describe(): str
+  }
+  class BalancedStrategy
+  class CompactStudentStrategy
+  class PreferenceFirstStrategy
+  class StrategyFactory {
+    +create(name: str): SchedulingStrategy
+    +list_strategies(): list[dict]
+  }
+  class CPSATScheduler {
+    -time_limit_seconds: float
+    +generate(problem, strategy): ScheduleResult
+    -build_candidates()
+    -add_hard_constraints()
+    -add_soft_objective()
+  }
+  class QualityScorer {
+    +score(entries, problem): QualityMetrics
+  }
+}
+
+package "Validation Engine (OCP + Composite)" {
+  abstract class ValidationRule {
+    +rule_name: str
+    +validate(entries, context): list[Conflict]
+  }
+  class InstructorConflictRule
+  class ClassroomConflictRule
+  class SectionConflictRule
+  class InstructorAvailabilityRule
+  class ClassroomCapacityRule
+  class LabRequirementRule
+  class ConstraintValidator {
+    -rules: list[ValidationRule]
+    +validate(entries, context): ValidationReport
+    +validate_proposed_edit(entries, updated_entry, context): ValidationReport
+  }
+}
+
+package "AI Assistant (Adapter + Factory)" {
+  abstract class AIProviderAdapter {
+    +provider_name: str
+    +is_fallback: bool
+    +interpret(prompt, context): AIProposalPayload
+  }
+  class FallbackRuleAdapter
+  class OpenAIAdapter
+  class GeminiAdapter
+  class AIProviderFactory {
+    +create(provider_name, settings): AIProviderAdapter
+  }
+  class AITimetableAssistant {
+    -adapter: AIProviderAdapter
+    -validator: ConstraintValidator
+    +propose(prompt, version_id): AIProposalResponse
+    +apply_proposal(proposal_id, confirmed): ApplyResult
+  }
+}
+
+package "Application Services & Repositories" {
+  class TimetableService {
+    -repo: TimetableRepository
+    -scheduler: CPSATScheduler
+    -validator: ConstraintValidator
+    -event_bus: EventBus
+    +generate_and_save(request): TimetableVersion
+    +update_entry(version_id, entry_id, patch): EntryResult
+    +approve_version(version_id): TimetableVersion
+  }
+  class ExportService {
+    +export_csv(version): str
+    +export_pdf(version): bytes
+  }
+  class EventBus {
+    +subscribe(observer)
+    +publish(event_type, message, severity)
+  }
+}
+
+SchedulingStrategy <|-- BalancedStrategy
+SchedulingStrategy <|-- CompactStudentStrategy
+SchedulingStrategy <|-- PreferenceFirstStrategy
+StrategyFactory ..> SchedulingStrategy : creates
+CPSATScheduler --> SchedulingStrategy : uses
+CPSATScheduler --> QualityScorer : evaluates
+
+ValidationRule <|-- InstructorConflictRule
+ValidationRule <|-- ClassroomConflictRule
+ValidationRule <|-- SectionConflictRule
+ValidationRule <|-- InstructorAvailabilityRule
+ValidationRule <|-- ClassroomCapacityRule
+ValidationRule <|-- LabRequirementRule
+ConstraintValidator o-- "6" ValidationRule : executes
+ConstraintValidator ..> ValidationReport : produces
+ValidationReport o-- "*" Conflict
+
+AIProviderAdapter <|-- FallbackRuleAdapter
+AIProviderAdapter <|-- OpenAIAdapter
+AIProviderAdapter <|-- GeminiAdapter
+AIProviderFactory ..> AIProviderAdapter : creates
+AITimetableAssistant --> AIProviderAdapter : adapts
+AITimetableAssistant --> ConstraintValidator : validates
+
+TimetableDomain o-- "*" TimetableEntryDomain
+TimetableService --> CPSATScheduler : invokes
+TimetableService --> ConstraintValidator : verifies
+TimetableService --> EventBus : notifies
+TimetableService ..> ExportService : feeds
+@enduml
