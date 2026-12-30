@@ -17,7 +17,7 @@ Manual university timetable scheduling frequently introduces instructor double-b
 - **Testing**: Python `unittest` (backend) + Vitest / React Testing Library (frontend)
 - **Packaging**: PyInstaller (Windows `.exe`)
 
-## 3. Core Features (FR01–FR09)
+## 3. Core Features (FR01–FR10)
 
 1. **Courses Management (FR01)** — CRUD, search, lab toggle, weekly sessions, session duration (60/90/120/180 min).
 2. **Instructor Management (FR02)** — CRUD, assigned courses, interactive availability & preference matrix.
@@ -29,6 +29,7 @@ Manual university timetable scheduling frequently introduces instructor double-b
 8. **Independent Conflict Validation (FR08)** — Dedicated `ConstraintValidator` checking C1–C6 and partial time overlaps (`s1 < t2 AND s2 < t1`); blocks approval of invalid timetables.
 9. **Save, Approve, History & Export (FR09)** — Versioned persistence, activate/restore versions, approval gate, CSV and PDF downloads.
 10. **AI Timetable Assistant (LO6)** — Natural language requests → structured proposal → independent validation → user confirmation/rejection, with honest Demo/Fallback mode badge when no API key is configured.
+11. **Secure user accounts and roles** — Sign in with email/password; students and teachers can register as read-only viewers, while a provisioned administrator manages scheduling.
 
 ## 4. Mandatory Scheduling Constraints (C1–C6)
 
@@ -44,9 +45,9 @@ Manual university timetable scheduling frequently introduces instructor double-b
 ```text
 Timetable/
 ├── frontend/               # React + Vite + Tailwind UI & Vitest tests
-├── backend/                # FastAPI, SQLAlchemy, Alembic, OR-Tools, Validators, AI, Tests
+├── backend/                # FastAPI, auth/RBAC, SQLAlchemy, Alembic, OR-Tools, AI, Tests
 │   ├── app/
-│   │   ├── api/            # REST endpoints
+│   │   ├── api/            # REST endpoints, authentication, server-enforced role checks
 │   │   ├── ai/             # Adapter + Factory + Assistant service
 │   │   ├── core/           # Config, constants, exceptions, logging
 │   │   ├── database/       # Engine, session, init_db, seed_data
@@ -64,7 +65,7 @@ Timetable/
 │   ├── run_server.py       # Single-process launcher / PyInstaller entry point
 │   └── smart_timetable.spec
 ├── data/sample_data.json   # Preloaded academic dataset (10 courses, 5 instructors, 5 rooms, 3 sections)
-├── docs/                   # All 5 mandatory UML/ER/Flowchart artifacts + reports
+├── docs/                   # Four up-to-date UML/ER/flowchart diagrams + reports
 ├── scripts/                # Windows setup.bat, run.bat, build_frontend.bat, build_exe.bat
 ├── .env.example
 ├── .gitignore
@@ -80,7 +81,23 @@ scripts\setup.bat
 scripts\run.bat
 ```
 
-The server starts at `http://127.0.0.1:8000` and opens your default browser automatically.
+The server starts at `http://127.0.0.1:8000` and opens your default browser automatically. On first run, it creates the administrator and read-only viewer demo accounts listed below. Change their passwords in `.env` before sharing the app.
+
+### User accounts and permissions
+
+| Account | Role | Permissions |
+|---|---|---|
+| Administrator | `admin` | Manage academic data, generate and edit schedules, validate, approve, restore, export, and configure the application |
+| Student / Teacher | `viewer` | View the dashboard, weekly timetable and conflict reports; download CSV/PDF exports |
+
+Administrators are provisioned on first startup and cannot be created through public sign-up. Anyone can sign up as a viewer; the backend rejects viewer changes even when a write request bypasses the interface. Passwords are stored as salted PBKDF2 hashes. Bearer sessions expire after 12 hours and are revoked when users sign out.
+
+**Default demo sign-in accounts:**
+
+- Admin: `admin@smarttimetable.local` — `AdminDemo2026!`
+- Viewer / Student: `viewer@smarttimetable.local` — `StudentViewer2026!`
+
+Public viewer sign-up is available from the sign-in page and requires a password of at least 12 characters. Override initial demo credentials in `.env` with `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD`, `INITIAL_VIEWER_EMAIL`, and `INITIAL_VIEWER_PASSWORD` **before the first run**. Existing accounts/passwords are never overwritten. These example passwords are for a local classroom/demo project only; change them before sharing the application or using real data.
 
 ### Option B: Development mode (hot reload)
 
@@ -101,14 +118,14 @@ Copy `.env.example` to `.env` and set `AI_PROVIDER=openai` (with `OPENAI_API_KEY
 ## 7. Running Tests & Benchmarks
 
 ```powershell
-# Backend unittest suite (20/20 passed)
+# Backend tests
 cd backend
 .\venv\Scripts\python.exe -m unittest discover -s tests -v
 
 # Performance benchmark
 .\venv\Scripts\python.exe benchmark.py
 
-# Frontend Vitest suite (2/2 passed)
+# Frontend tests
 cd frontend
 npm test
 ```
@@ -119,7 +136,7 @@ npm test
 scripts\build_exe.bat
 ```
 
-Output is placed in `backend\dist\SmartTimetable\SmartTimetable.exe`. Double-clicking the executable starts the bundled FastAPI + React app and opens your browser. Persistent SQLite data is stored under `%LOCALAPPDATA%\SmartTimetable\smart_timetable.db`.
+The single-file executable is placed in the project root as `SmartTimetable.exe`. Running it starts the bundled FastAPI + React app and opens your browser. Persistent SQLite data is stored under `%LOCALAPPDATA%\SmartTimetable\smart_timetable.db`; initial account settings can be supplied through Windows environment variables before first launch.
 
 ## 9. Sample Data & Demo Scenarios
 
@@ -134,29 +151,24 @@ Use **Conflict Reports → Load Demo Conflicts** to inspect intentional C1–C6 
 
 ## 10. Documentation Index
 
-- [Requirements Analysis](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/requirements_analysis.md)
-- [Data Design & ERD](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/data_design.md)
-- [Design Patterns & SOLID](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/design_patterns.md)
-- [Scheduling Optimization](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/scheduling_optimization.md)
-- [AI Feature & Critical Evaluation](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/ai_feature.md)
-- [Testing Report](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/testing.md)
-- [Refactoring Log](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/refactoring.md)
-- [Performance Optimization](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/optimization.md)
-- [Requirements Traceability Matrix](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/requirements_traceability.md)
+- [Authentication-aware class diagram](docs/class_diagram.png) ([PlantUML source](docs/class_diagram.puml))
+- [Authentication-aware application flowchart](docs/application_flowchart.png) ([PlantUML source](docs/application_flowchart.puml))
+- [Updated database ER diagram](docs/er_diagram.png) ([PlantUML source](docs/er_diagram.puml))
+- [Viewer/admin use case diagram](docs/use_case_diagram.png) ([PlantUML source](docs/use_case_diagram.puml))
+- [Requirements Analysis](docs/requirements_analysis.md)
+- [Data Design & ERD](docs/data_design.md)
+- [Design Patterns & SOLID](docs/design_patterns.md)
+- [Scheduling Optimization](docs/scheduling_optimization.md)
+- [AI Feature & Critical Evaluation](docs/ai_feature.md)
+- [Testing Report](docs/testing.md)
+- [Refactoring Log](docs/refactoring.md)
+- [Performance Optimization](docs/optimization.md)
+- [Requirements Traceability Matrix](docs/requirements_traceability.md)
 
-## 11. Git Initialization Note
+## 11. Known Limitations
 
-`git` was not installed in the build environment. After installing Git, initialize and commit the repository using:
-
-```powershell
-git init
-git add .
-git commit -m "Initial commit: complete Smart University Timetable Generator"
-```
-
-## 12. Known Limitations
-
-- Single-administrator desktop design (no authentication/RBAC).
+- Viewer accounts are read-only; administrators are created by initial setup rather than public sign-up.
+- Example credentials are public defaults intended for local demos. Configure private passwords before distributing the app or using sensitive data.
 - Assumes a fixed weekly schedule without date-specific holidays.
 - Offline AI fallback uses deterministic rule-based parsing rather than semantic LLM reasoning.
 - PyInstaller `.exe` packaging scripts and spec are provided; rebuild/verify on target Windows machines when redistributing.

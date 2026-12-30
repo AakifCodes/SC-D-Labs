@@ -15,7 +15,10 @@ import {
   Settings,
   Menu,
   X,
+  LogOut,
 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 const NAV_GROUPS = [
   {
@@ -52,6 +55,23 @@ const NAV_GROUPS = [
 
 export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { user, isAdmin, signOut } = useAuth()
+  const navigate = useNavigate()
+  const visibleGroups = isAdmin
+    ? NAV_GROUPS
+    : NAV_GROUPS.map((group) => ({
+        ...group,
+        items: group.items.filter(({ to }) => ['/', '/timetable', '/conflicts', '/export'].includes(to)),
+      })).filter((group) => group.items.length > 0)
+
+  const handleSignOut = async () => {
+    try {
+      await signOut()
+    } catch {
+      // The local token is cleared even when the network is unavailable.
+    }
+    navigate('/login', { replace: true })
+  }
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-slate-900 text-slate-200">
@@ -73,7 +93,7 @@ export default function AppLayout() {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main navigation">
-        {NAV_GROUPS.map((group) => (
+        {visibleGroups.map((group) => (
           <div key={group.label}>
             <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               {group.label}
@@ -103,7 +123,17 @@ export default function AppLayout() {
       </nav>
 
       <div className="p-4 border-t border-slate-800 text-[11px] text-slate-500">
-        Smart University Timetable Generator v1.0
+        <div className="mb-3 truncate font-semibold text-slate-300">{user?.email}</div>
+        <div className="mb-3 inline-flex rounded-full bg-slate-800 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
+          {user?.role}
+        </div>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+        >
+          <LogOut className="h-3.5 w-3.5" /> Sign out
+        </button>
       </div>
     </div>
   )

@@ -7,12 +7,14 @@ from fastapi.testclient import TestClient
 
 from app.database.session import get_db
 from app.main import create_app
+from app.services.auth_service import provision_demo_accounts
 from tests.test_base import IsolatedDBTestCase
 
 
 class TestAPIEndpoints(IsolatedDBTestCase):
     def setUp(self) -> None:
         super().setUp()
+        provision_demo_accounts(self.db)
         self.app = create_app()
 
         def override_get_db():
@@ -20,6 +22,12 @@ class TestAPIEndpoints(IsolatedDBTestCase):
 
         self.app.dependency_overrides[get_db] = override_get_db
         self.client = TestClient(self.app)
+        login = self.client.post(
+            "/api/auth/login",
+            json={"email": "admin@smarttimetable.local", "password": "AdminDemo2026!"},
+        )
+        self.assertEqual(login.status_code, 200, login.text)
+        self.client.headers["Authorization"] = f"Bearer {login.json()['access_token']}"
 
     def test_health_and_dashboard(self) -> None:
         r = self.client.get("/api/health")

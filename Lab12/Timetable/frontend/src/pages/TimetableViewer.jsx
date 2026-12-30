@@ -32,6 +32,7 @@ import {
   conflictTypeLabel,
 } from '../utils/formatters'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
 
 export default function TimetableViewer() {
   const [timetable, setTimetable] = useState(null)
@@ -47,14 +48,15 @@ export default function TimetableViewer() {
   const [editConflicts, setEditConflicts] = useState([])
   const [saving, setSaving] = useState(false)
   const toast = useToast()
+  const { isAdmin } = useAuth()
 
   const loadData = async (versionId = null) => {
     try {
       const [vers, sl, rm, ins, active] = await Promise.all([
         timetableApi.versions(),
         timeSlotApi.list(),
-        classroomApi.list(),
-        instructorApi.list(),
+        isAdmin ? classroomApi.list() : Promise.resolve([]),
+        isAdmin ? instructorApi.list() : Promise.resolve([]),
         versionId ? timetableApi.getVersion(versionId) : timetableApi.active(),
       ])
       setVersions(vers)
@@ -173,16 +175,21 @@ export default function TimetableViewer() {
   if (!timetable) {
     return (
       <div>
-        <PageHeader title="Timetable Viewer" description="View, filter, edit, validate, and approve weekly schedules." />
+        <PageHeader
+          title="Timetable Viewer"
+          description={isAdmin ? 'View, filter, edit, validate, and approve weekly schedules.' : 'View and filter published weekly schedules.'}
+        />
         <EmptyState
           icon={CalendarDays}
           title="No timetables generated yet"
-          description="Generate an optimized weekly timetable using OR-Tools CP-SAT first."
-          action={
+          description={isAdmin
+            ? 'Generate an optimized weekly timetable using OR-Tools CP-SAT first.'
+            : 'Ask your administrator to publish the first timetable.'}
+          action={isAdmin ? (
             <Link to="/generate" className="btn-primary">
               <Wand2 className="w-4 h-4" /> Generate Timetable
             </Link>
-          }
+          ) : null}
         />
       </div>
     )
@@ -194,7 +201,9 @@ export default function TimetableViewer() {
     <div>
       <PageHeader
         title="Timetable Viewer"
-        description={`${timetable.name} • Click any class card to manually edit it with real-time constraint validation.`}
+        description={isAdmin
+          ? `${timetable.name} • Click any class card to edit it with real-time constraint validation.`
+          : `${timetable.name} • Click a filter to view the published schedule.`}
         actions={
           <>
             <select
@@ -209,7 +218,7 @@ export default function TimetableViewer() {
                 </option>
               ))}
             </select>
-            {!timetable.is_approved && (
+            {isAdmin && !timetable.is_approved && (
               <button
                 onClick={handleApprove}
                 disabled={!isValid}
@@ -350,11 +359,12 @@ export default function TimetableViewer() {
                           <div className="space-y-1.5">
                             {cellEntries.map((entry) => {
                               const isStart = toMinutes(entry.start_time) === rStart
+                              const EntryCard = isAdmin ? 'button' : 'div'
                               return (
-                                <button
+                                <EntryCard
                                   key={`${entry.id}-${row.key}`}
-                                  type="button"
-                                  onClick={() => openEditModal(entry)}
+                                  type={isAdmin ? 'button' : undefined}
+                                  onClick={isAdmin ? () => openEditModal(entry) : undefined}
                                   className={`w-full text-left p-2 rounded-lg border transition-shadow hover:shadow-md ${courseColorClass(
                                     entry.course_code,
                                     entry.is_lab
@@ -366,7 +376,7 @@ export default function TimetableViewer() {
                                       {entry.course_code}
                                       {!isStart && <span className="text-[10px] font-normal">(cont.)</span>}
                                     </span>
-                                    <Pencil className="w-3 h-3 opacity-50 shrink-0" />
+                                    {isAdmin && <Pencil className="w-3 h-3 opacity-50 shrink-0" />}
                                   </div>
                                   <p className="text-[11px] font-medium truncate mt-0.5 opacity-90">
                                     {entry.course_title}
@@ -380,7 +390,7 @@ export default function TimetableViewer() {
                                     {entry.start_time}–{entry.end_time}
                                     {entry.is_manual_override ? ' • Edited' : ''}
                                   </p>
-                                </button>
+                                </EntryCard>
                               )
                             })}
                           </div>

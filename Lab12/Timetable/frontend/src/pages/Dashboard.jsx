@@ -25,11 +25,13 @@ import { dashboardApi, extractErrorMessage } from '../services/api'
 import { PageHeader, StatCard, Badge, LoadingSpinner } from '../components/UI'
 import { formatRelativeDate, statusBadgeClass } from '../utils/formatters'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
 
 export default function Dashboard() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const toast = useToast()
+  const { isAdmin } = useAuth()
 
   useEffect(() => {
     let active = true
@@ -62,9 +64,11 @@ export default function Dashboard() {
             <Link to="/timetable" className="btn-secondary">
               <CalendarDays className="w-4 h-4" /> View Timetable
             </Link>
-            <Link to="/generate" className="btn-primary">
-              <Wand2 className="w-4 h-4" /> Generate Timetable
-            </Link>
+            {isAdmin && (
+              <Link to="/generate" className="btn-primary">
+                <Wand2 className="w-4 h-4" /> Generate Timetable
+              </Link>
+            )}
           </>
         }
       />
@@ -140,7 +144,9 @@ export default function Dashboard() {
                 ? `${activeTT.entry_count} scheduled session(s) • Quality ${activeTT.quality_score}/100${
                     activeTT.baseline_score != null ? ` (baseline ${activeTT.baseline_score})` : ''
                   } • ${activeTT.conflict_count} conflict(s) • Solved in ${activeTT.solve_time_ms} ms (${activeTT.solver_status})`
-                : 'Use OR-Tools CP-SAT to automatically generate a conflict-free weekly timetable from your seeded sample data.'}
+                : isAdmin
+                  ? 'Use OR-Tools CP-SAT to automatically generate a conflict-free weekly timetable from your seeded sample data.'
+                  : 'An administrator has not generated a timetable yet.'}
             </p>
           </div>
         </div>
@@ -153,11 +159,11 @@ export default function Dashboard() {
             <Link to="/timetable" className="btn-secondary">
               Open Weekly Grid
             </Link>
-          ) : (
+          ) : isAdmin ? (
             <Link to="/generate" className="btn-primary">
               Generate Now
             </Link>
-          )}
+          ) : null}
         </div>
       </div>
 

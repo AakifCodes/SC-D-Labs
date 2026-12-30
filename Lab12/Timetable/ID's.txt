@@ -1,0 +1,1 @@
+admin@smarttimetable.local / AdminDemo2026!; viewer viewer@smarttimetable.local / StudentViewer2026!

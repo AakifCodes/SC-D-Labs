@@ -8,7 +8,7 @@ When packaged as a Windows executable, the database file is stored in a writable
 
 ## 2. Entity Relationship Summary
 
-See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/er_diagram.png) (editable source: [er_diagram.puml](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/er_diagram.puml)).
+See the accompanying [database ER diagram](er_diagram.png) and its [editable PlantUML source](er_diagram.puml).
 
 - One `student_sections` row relates to many `courses` (`1:N`).
 - One `instructors` row relates to many `courses` (`1:N`).
@@ -19,7 +19,33 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 
 ## 3. Database Schema
 
-### 3.1 `student_sections`
+Authentication adds two tables to the existing scheduling tables. Accounts retain a restricted `admin` or `viewer` role; the administrator and example viewer are provisioned only when their configured emails are absent. Public sign-up always sets the role to `viewer`. The application stores PBKDF2 password hashes and SHA-256 digests of random, 12-hour bearer-session tokens; the plaintext session token is returned only to the client and can be individually revoked on sign-out.
+
+### 3.1 `users`
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | INTEGER | PK, AUTOINCREMENT | Surrogate identifier |
+| `name` | VARCHAR(120) | NOT NULL | Display name |
+| `email` | VARCHAR(254) | UNIQUE, NOT NULL, INDEX | Normalized sign-in email |
+| `password_hash` | VARCHAR(256) | NOT NULL | Salted PBKDF2-HMAC-SHA256 password hash; never the plaintext password |
+| `role` | VARCHAR(20) | CHECK (`admin` or `viewer`) | Server-authorized role |
+| `is_active` | BOOLEAN | NOT NULL | Blocks sign-in for disabled accounts |
+| `created_at` | DATETIME | NOT NULL | Account creation time |
+
+### 3.2 `auth_sessions`
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | INTEGER | PK, AUTOINCREMENT | Surrogate identifier |
+| `user_id` | INTEGER | FK → `users.id` ON DELETE CASCADE, INDEX | Account that owns the session |
+| `token_hash` | VARCHAR(64) | UNIQUE, NOT NULL, INDEX | SHA-256 digest of the random bearer token |
+| `expires_at` | DATETIME | NOT NULL, INDEX | Session expiration (12 hours after sign-in) |
+| `created_at` | DATETIME | NOT NULL | Session creation time |
+
+Public viewer registration cannot set a role; API write requests check the authenticated database role regardless of frontend visibility. Migration `0002_add_authentication` adds the account and session tables without changing or deleting existing scheduling data.
+
+### 3.3 `student_sections`
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -31,7 +57,7 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 | `student_count` | INTEGER | NOT NULL, CHECK `> 0` | Number of enrolled students |
 | `created_at` | DATETIME | NOT NULL | Creation timestamp |
 
-### 3.2 `instructors`
+### 3.4 `instructors`
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -43,7 +69,7 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 | `max_daily_hours` | INTEGER | NOT NULL, DEFAULT `6` | Soft/guidance max daily teaching load |
 | `created_at` | DATETIME | NOT NULL | Creation timestamp |
 
-### 3.3 `classrooms`
+### 3.5 `classrooms`
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -55,7 +81,7 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 | `is_available` | BOOLEAN | NOT NULL, DEFAULT `TRUE` | Operational availability flag |
 | `created_at` | DATETIME | NOT NULL | Creation timestamp |
 
-### 3.4 `courses`
+### 3.6 `courses`
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -71,7 +97,7 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 | `section_id` | INTEGER | FK → `student_sections.id`, NOT NULL, INDEX | Assigned student section |
 | `created_at` | DATETIME | NOT NULL | Creation timestamp |
 
-### 3.5 `time_slots`
+### 3.7 `time_slots`
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -84,7 +110,7 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 | `slot_order` | INTEGER | NOT NULL, DEFAULT `1` | Sort order within the day |
 | — | — | UNIQUE(`day`, `start_time`, `end_time`) | Prevent duplicate slot definitions |
 
-### 3.6 `instructor_availability`
+### 3.8 `instructor_availability`
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -95,7 +121,7 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 | `is_preferred` | BOOLEAN | NOT NULL, DEFAULT `FALSE` | Soft optimization preference flag |
 | — | — | UNIQUE(`instructor_id`, `time_slot_id`) | One rule per instructor-slot pair |
 
-### 3.7 `timetable_versions`
+### 3.9 `timetable_versions`
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -114,7 +140,7 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 | `created_at` | DATETIME | NOT NULL | Creation timestamp |
 | `updated_at` | DATETIME | NOT NULL | Last modification timestamp |
 
-### 3.8 `timetable_entries`
+### 3.10 `timetable_entries`
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -132,7 +158,7 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 | `notes` | VARCHAR(255) | NULLABLE | Optional note / audit tag |
 | — | — | INDEX(`version_id`, `day`, `start_time`) | Fast weekly & overlap lookup |
 
-### 3.9 `application_settings`
+### 3.11 `application_settings`
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -142,7 +168,7 @@ See the accompanying diagram: [er_diagram.png](file:///c:/Users/24sp-028-se/Desk
 | `description` | VARCHAR(255) | NULLABLE | Human-readable purpose |
 | `updated_at` | DATETIME | NOT NULL | Last update timestamp |
 
-### 3.10 `activity_logs`
+### 3.12 `activity_logs`
 
 Lightweight audit log supporting the Dashboard "Recent Activities" feed and Observer pattern demonstration.
 

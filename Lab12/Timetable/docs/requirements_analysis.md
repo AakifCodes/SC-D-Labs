@@ -26,13 +26,14 @@ Furthermore, even conflict-free timetables may be poor in quality—leaving exce
 
 | Actor | Description | Primary Responsibilities |
 |---|---|---|
-| **Academic Administrator / Scheduler** | Primary user managing scheduling inputs and generating/approving timetables | CRUD on courses, instructors, rooms, sections, slots; run generator; review conflicts; edit & approve; export CSV/PDF; interact with AI assistant |
-| **Department Head / Reviewer** | Views and audits generated timetables | Inspect weekly/instructor/room/section views; review conflict reports and optimization scores; download exports |
+| **Administrator** | Authenticated `admin` account provisioned once during initial setup | Manage courses, instructors, rooms, sections, and slots; generate, edit, validate, approve and restore schedules; configure and export the application |
+| **Student / Teacher (Viewer)** | Authenticated, self-registered `viewer` account with read-only permissions | Inspect the dashboard, weekly timetables, and conflict reports; download CSV/PDF exports |
+| **Unauthenticated visitor** | User without an active sign-in session | Sign in or create a viewer account; public registration cannot grant administrator access |
 | **OR-Tools CP-SAT Solver** | Automated scheduling subsystem | Builds and solves the constraint model with hard constraints and soft optimization objectives |
 | **Conflict Validation Engine** | Independent verification subsystem | Validates generated, edited, or AI-proposed timetables against all six hard constraints |
 | **AI Provider / Fallback Adapter** | External LLM API or local rule-based fallback | Translates natural language requests into structured timetable action proposals (never bypasses validation) |
 
-## 4. Functional Requirements (FR01–FR09)
+## 4. Functional Requirements (FR01–FR10)
 
 | ID | Title | Description | Acceptance Criteria |
 |---|---|---|---|
@@ -45,6 +46,7 @@ Furthermore, even conflict-free timetables may be poor in quality—leaving exce
 | **FR07** | Edit Timetable | Manually modify day, time, classroom, or instructor for an existing timetable entry. | Runs independent validation before commit; rejects invalid edits with detailed conflict explanations; accepts valid edits. |
 | **FR08** | Validate Timetable | Dedicated backend validation layer checking all 6 hard constraints and partial time overlaps. | Produces structured report with severity, entity IDs, and resolution hints; blocks approval when invalid. |
 | **FR09** | Save and Export Timetable | Save versioned timetables, retrieve history, restore valid versions, approve valid versions, export CSV and PDF. | Data persists across restarts; only valid timetables can be marked `Approved`. |
+| **FR10** | Authentication and Roles | Secure email/password sign-in, viewer-only public sign-up, and provisioned admin accounts. | Anonymous business API requests return `401`; viewer mutations return `403`; signing out revokes the active session. |
 
 ## 5. Non-Functional Requirements
 
@@ -52,7 +54,7 @@ Furthermore, even conflict-free timetables may be poor in quality—leaving exce
 - **Performance**: Sample dataset (10 courses, 17 sessions) solves in under 2 seconds; solver enforces a configurable time limit (`SOLVER_TIME_LIMIT_SECONDS`).
 - **Usability**: Clean, responsive dashboard with sidebar navigation, empty states, loading indicators, accessible labels, and confirmation dialogs for destructive actions.
 - **Maintainability**: Modular OOP backend following SOLID principles and documented design patterns; PEP 8 and typed Python code.
-- **Security & Privacy**: No hardcoded secrets; API keys loaded via `.env`; strict input validation via Pydantic; CORS configured explicitly.
+- **Security & Privacy**: Salted PBKDF2 password hashes, expiring/revocable bearer sessions, admin-only write authorization enforced by the API, configurable first-run demo accounts, Pydantic input validation, and explicit CORS configuration.
 - **Portability & Packaging**: Production React build served directly by FastAPI and packaged via PyInstaller into a Windows `.exe` storing persistent SQLite data in a writable user-data directory.
 - **Offline Resilience**: Full application functionality (including clearly labeled AI Demo/Fallback mode) without an external LLM API key.
 
@@ -62,7 +64,7 @@ Furthermore, even conflict-free timetables may be poor in quality—leaving exce
 2. Each course is linked to one primary instructor and one student section (cross-listed sections can be represented as separate course rows or extended in future versions).
 3. Time intervals are measured in minutes from midnight (e.g., `08:30` = 510, `10:30` = 630) within a single day; sessions do not cross midnight or lunch breaks.
 4. Default slot granularity is 60 minutes, while multi-slot sessions (e.g., 120-minute labs) span contiguous non-break slots.
-5. Authentication is out of scope for this single-user academic desktop lab tool (noted under limitations).
+5. Student/teacher viewer registration is public; administrator accounts are provisioned during initial setup and are never created by public sign-up.
 6. External LLM calls are optional; no internet connection is required for core scheduling or fallback assistant usage.
 
 ## 7. Scheduling Constraints
@@ -88,7 +90,8 @@ Furthermore, even conflict-free timetables may be poor in quality—leaving exce
 
 ## 8. System Limitations
 
-- No multi-user RBAC or SSO authentication (single-administrator desktop workflow).
+- No SSO, email verification, password reset, or user-administration interface; viewer accounts are created through public sign-up.
+- The sample administrator and viewer credentials are public local-demo defaults. Replace them before distributing the application; initial credentials only apply when an account with that email does not already exist.
 - Assumes a fixed weekly pattern without date-specific holidays or mid-semester swaps.
 - Does not model student-level elective conflicts across arbitrary individual registrations—conflicts are enforced at the section level.
 - Fallback AI mode uses deterministic natural-language parsing/heuristics rather than semantic LLM reasoning.

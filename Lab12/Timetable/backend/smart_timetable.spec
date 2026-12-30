@@ -56,8 +56,8 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
-    [],
-    exclude_binaries=True,
+    a.binaries,
+    a.datas,
     name="SmartTimetable",
     debug=False,
     bootloader_ignore_signals=False,
@@ -65,13 +65,4 @@ exe = EXE(
     upx=False,
     console=True,
     disable_windowed_traceback=False,
-)
-
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.datas,
-    strip=False,
-    upx=False,
-    name="SmartTimetable",
 )

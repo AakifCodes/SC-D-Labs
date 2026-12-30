@@ -6,6 +6,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.constants import (
@@ -84,9 +85,14 @@ class Settings(BaseSettings):
     app_host: str = "127.0.0.1"
     app_port: int = 8000
     debug: bool = False
+    open_browser: bool = True
 
     database_url: str = ""
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:8000"
+    initial_admin_email: str = "admin@smarttimetable.local"
+    initial_admin_password: str = "AdminDemo2026!"
+    initial_viewer_email: str = "viewer@smarttimetable.local"
+    initial_viewer_password: str = "StudentViewer2026!"
 
     solver_time_limit_seconds: float = DEFAULT_SOLVER_TIME_LIMIT_SECONDS
     default_optimization_strategy: str = DEFAULT_STRATEGY
@@ -105,6 +111,13 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @field_validator("initial_admin_password", "initial_viewer_password")
+    @classmethod
+    def validate_initial_password(cls, value: str) -> str:
+        if not 12 <= len(value) <= 128:
+            raise ValueError("Initial administrator and viewer passwords must be 12–128 characters.")
+        return value
 
     @property
     def resolved_database_url(self) -> str:

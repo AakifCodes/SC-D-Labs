@@ -1,6 +1,30 @@
 @startuml er_diagram
 hide circle
 skinparam linetype ortho
+skinparam entity {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+}
+
+entity "users" as users {
+  * id : INTEGER <<PK>>
+  --
+  * name : VARCHAR(120)
+  * email : VARCHAR(254) <<UNIQUE>>
+  * password_hash : VARCHAR(256)
+  * role : VARCHAR(20) <<CHECK>>
+  * is_active : BOOLEAN
+  * created_at : DATETIME
+}
+
+entity "auth_sessions" as auth_sessions {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * token_hash : VARCHAR(64) <<UNIQUE>>
+  * expires_at : DATETIME
+  * created_at : DATETIME
+}
 
 entity "student_sections" as sections {
   * id : INTEGER <<PK>>
@@ -122,13 +146,19 @@ entity "activity_logs" as logs {
   * created_at : DATETIME
 }
 
+users ||--o{ auth_sessions : "issues / revokes"
 sections ||--o{ courses : "has"
 instructors ||--o{ courses : "teaches"
+sections ||--o{ entries : "attends"
+instructors ||--o{ entries : "assigned"
+classrooms ||--o{ entries : "hosts"
+courses ||--o{ entries : "scheduled"
+versions ||--o{ entries : "contains (cascade)"
 instructors ||--o{ availability : "declares"
 slots ||--o{ availability : "configures"
-versions ||--o{ entries : "contains"
-courses ||--o{ entries : "scheduled in"
-instructors ||--o{ entries : "assigned to"
-classrooms ||--o{ entries : "hosts"
-sections ||--o{ entries : "attends"
+note bottom of users
+  Roles are constrained to admin and viewer.
+  Public registration can create viewer accounts only.
+  Passwords and stored session tokens are hashed.
+end note
 @enduml

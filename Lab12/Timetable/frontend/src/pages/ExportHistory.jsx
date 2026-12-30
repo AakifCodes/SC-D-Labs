@@ -4,12 +4,36 @@ import { timetableApi, extractErrorMessage } from '../services/api'
 import { PageHeader, Badge, LoadingSpinner, EmptyState, ConfirmDialog } from '../components/UI'
 import { formatRelativeDate, statusBadgeClass } from '../utils/formatters'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
 
 export default function ExportHistory() {
   const [versions, setVersions] = useState([])
   const [loading, setLoading] = useState(true)
   const [confirmDelete, setConfirmDelete] = useState(null)
   const toast = useToast()
+  const { isAdmin } = useAuth()
+
+  const download = (blob, filename) => {
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.append(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+  }
+
+  const handleExport = async (id, format) => {
+    try {
+      const file = format === 'csv'
+        ? await timetableApi.downloadCsv(id)
+        : await timetableApi.downloadPdf(id)
+      download(file, `smart-timetable-${id}.${format}`)
+    } catch (err) {
+      toast.error(extractErrorMessage(err))
+    }
+  }
 
   const loadVersions = async () => {
     try {
@@ -98,21 +122,21 @@ export default function ExportHistory() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={timetableApi.csvUrl(v.id)}
+                <button
+                  type="button"
+                  onClick={() => handleExport(v.id, 'csv')}
                   className="btn-secondary text-xs py-1.5"
-                  download
                 >
                   <FileSpreadsheet className="w-4 h-4 text-emerald-600" /> CSV
-                </a>
-                <a
-                  href={timetableApi.pdfUrl(v.id)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExport(v.id, 'pdf')}
                   className="btn-secondary text-xs py-1.5"
-                  download
                 >
                   <FileText className="w-4 h-4 text-red-600" /> PDF
-                </a>
-                {!v.is_active && (
+                </button>
+                {isAdmin && !v.is_active && (
                   <button
                     onClick={() => handleActivate(v)}
                     className="btn-secondary text-xs py-1.5"
@@ -120,7 +144,7 @@ export default function ExportHistory() {
                     <Download className="w-3.5 h-3.5" /> Activate
                   </button>
                 )}
-                {!v.is_approved && (
+                {isAdmin && !v.is_approved && (
                   <button
                     onClick={() => handleApprove(v)}
                     disabled={v.conflict_count > 0}
@@ -130,27 +154,29 @@ export default function ExportHistory() {
                     <ShieldCheck className="w-3.5 h-3.5" /> Approve
                   </button>
                 )}
-                <button
-                  onClick={() => setConfirmDelete(v)}
-                  className="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
-                  aria-label={`Delete version ${v.name}`}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                {isAdmin && (
+                  <button
+                    onClick={() => setConfirmDelete(v)}
+                    className="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    aria-label={`Delete version ${v.name}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
           ))}
         </div>
       )}
 
-      <ConfirmDialog
+      {isAdmin && <ConfirmDialog
         open={Boolean(confirmDelete)}
         title="Delete Timetable Version"
         message={`Delete "${confirmDelete?.name}" and all of its scheduled entries?`}
         confirmLabel="Delete"
         onConfirm={handleDelete}
         onCancel={() => setConfirmDelete(null)}
-      />
+      />}
     </div>
   )
 }

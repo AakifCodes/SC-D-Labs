@@ -8,6 +8,12 @@ export const api = axios.create({
   },
 })
 
+api.interceptors.request.use((config) => {
+  const token = window.sessionStorage.getItem('accessToken')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
 export function extractErrorMessage(err) {
   if (!err) return 'An unexpected error occurred.'
   const data = err.response?.data
@@ -17,6 +23,13 @@ export function extractErrorMessage(err) {
   }
   if (err.message) return err.message
   return 'Request failed.'
+}
+
+export const authApi = {
+  login: (credentials) => api.post('/auth/login', credentials).then((r) => r.data),
+  signup: (credentials) => api.post('/auth/signup', credentials).then((r) => r.data),
+  me: () => api.get('/auth/me').then((r) => r.data),
+  logout: () => api.post('/auth/logout'),
 }
 
 export const dashboardApi = {
@@ -76,6 +89,10 @@ export const timetableApi = {
     api.put(`/timetable/versions/${versionId}/entries/${entryId}`, payload).then((r) => r.data),
   csvUrl: (id) => `/api/timetable/versions/${id}/export/csv`,
   pdfUrl: (id) => `/api/timetable/versions/${id}/export/pdf`,
+  downloadCsv: (id) =>
+    api.get(`/timetable/versions/${id}/export/csv`, { responseType: 'blob' }).then((r) => r.data),
+  downloadPdf: (id) =>
+    api.get(`/timetable/versions/${id}/export/pdf`, { responseType: 'blob' }).then((r) => r.data),
 }
 
 export const aiApi = {

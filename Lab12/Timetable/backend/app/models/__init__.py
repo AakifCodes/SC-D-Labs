@@ -9,9 +9,11 @@ from app.models.student_section import StudentSection
 from app.models.time_slot import TimeSlot
 from app.models.timetable_entry import TimetableEntry
 from app.models.timetable_version import TimetableVersion
+from app.models.user import AuthSession, User
 
 __all__ = [
     "ActivityLog",
+    "AuthSession",
     "ApplicationSetting",
     "Classroom",
     "Course",
@@ -19,6 +21,7 @@ __all__ = [
     "InstructorAvailability",
     "StudentSection",
     "TimeSlot",
+    "User",
     "TimetableEntry",
     "TimetableVersion",
 ]

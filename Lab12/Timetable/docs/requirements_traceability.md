@@ -1,19 +1,19 @@
 # Requirements Traceability Matrix
 
-Maps every Learning Outcome (LO1–LO6), Functional Requirement (FR01–FR09), Scheduling Constraint (C1–C6), Design Artifact, and Testing Requirement to its verified implementation.
+Maps every Learning Outcome (LO1–LO6), Functional Requirement (FR01–FR10), Scheduling Constraint (C1–C6), Design Artifact, and Testing Requirement to its implementation.
 
 ## 1. Learning Outcomes (LO1–LO6)
 
 | ID | Description | Implementation / Evidence | Verification / Status |
 |---|---|---|---|
-| **LO1** | Analyze a real-world problem | [requirements_analysis.md](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/requirements_analysis.md), [data_design.md](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/data_design.md), 4 UML/ER/Flowchart diagrams | Completed |
-| **LO2** | Design a modular Python application | Pure domain layer (`domain/entities.py`), repositories, services, scheduler, validators, AI adapters; [design_patterns.md](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/design_patterns.md) | Completed |
+| **LO1** | Analyze a real-world problem | [requirements_analysis.md](requirements_analysis.md), [data_design.md](data_design.md), four authentication-aware UML/ER/flowchart diagrams | Completed |
+| **LO2** | Design a modular Python application | Pure domain layer (`domain/entities.py`), repositories, services, scheduler, validators, AI adapters; [design_patterns.md](design_patterns.md) | Completed |
 | **LO3** | Implement timetable generation & conflict validation | `CPSATScheduler` (`scheduler/cp_sat_scheduler.py`), `ConstraintValidator` (`validators/rules.py`), manual edit checks | Completed & tested (20/20 unittest) |
-| **LO4** | Test application behavior | Python `unittest` suite (`backend/tests/`), Vitest (`frontend/src/test/`), [testing.md](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/testing.md) | Completed (20/20 backend, 2/2 frontend) |
-| **LO5** | Use Git/GitHub | `.gitignore`, `README.md`, organized structure, commit plan documented | **Partial**: `git` CLI is not installed on this host machine; user must run `git init` and push once Git is installed. |
-| **LO6** | Integrate and critically evaluate an AI-assisted feature | `AITimetableAssistant`, OpenAI/Gemini/Fallback adapters, `AIAssistant.jsx`, [ai_feature.md](file:///c:/Users/24sp-028-se/Desktop/Timetable/docs/ai_feature.md) | Completed & tested |
+| **LO4** | Test application behavior | Python tests (`backend/tests/`), Vitest (`frontend/src/test/`), [testing.md](testing.md), including viewer/admin access-control tests | Implemented and validated for this change |
+| **LO5** | Use Git/GitHub | `.gitignore`, `README.md`, existing GitHub repository and organized project structure | Tracked in `AakifCodes/SC-D-Labs` |
+| **LO6** | Integrate and critically evaluate an AI-assisted feature | `AITimetableAssistant`, OpenAI/Gemini/Fallback adapters, `AIAssistant.jsx`, [ai_feature.md](ai_feature.md) | Completed & tested |
 
-## 2. Functional Requirements (FR01–FR09)
+## 2. Functional Requirements (FR01–FR10)
 
 | ID | Title | Frontend | Backend | DB Table(s) | Related Tests | Status |
 |---|---|---|---|---|---|---|
@@ -26,6 +26,7 @@ Maps every Learning Outcome (LO1–LO6), Functional Requirement (FR01–FR09), S
 | **FR07** | Edit Timetable | `TimetableViewer.jsx` edit modal | `PUT /versions/{id}/entries/{entry_id}` | `timetable_entries` | `test_invalid_manual_edit_rejected`, `test_valid_manual_edit_accepted` | Completed |
 | **FR08** | Validate Timetable | `ConflictReports.jsx` | `ConstraintValidator`, `/validate` | `timetable_versions` | `test_validators.py` (9 tests), `test_invalid_timetable_cannot_be_approved` | Completed |
 | **FR09** | Save & Export | `ExportHistory.jsx` | `/export/csv`, `/export/pdf`, `ExportService` | `timetable_versions`, `timetable_entries` | `test_valid_timetable_approval_and_exports` | Completed |
+| **FR10** | Authentication and Roles | `AuthPage.jsx`, `AuthContext.jsx`, viewer-aware navigation | `/api/auth/*`, `get_current_user`, admin-only business API writes and viewer-safe reads | `users`, `auth_sessions` | `test_auth.py` | Implemented and covered by authentication, viewer/admin access-control, and sign-out tests |
 
 ## 3. Scheduling Constraints (C1–C6)
 

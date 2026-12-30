@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import api_router
+from app.api.routes_auth import router as auth_router
 from app.core.config import get_frontend_dist_dir, get_settings
 from app.core.exceptions import AppError
 from app.core.logging_config import configure_logging
@@ -56,6 +57,7 @@ def create_app() -> FastAPI:
     async def handle_value_error(request: Request, exc: ValueError) -> JSONResponse:
         return JSONResponse(status_code=400, content={"detail": str(exc)})
 
+    app.include_router(auth_router)
     app.include_router(api_router)
 
     # Serve production React build when present (used by PyInstaller & production mode)

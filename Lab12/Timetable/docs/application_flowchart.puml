@@ -1,42 +1,58 @@
 @startuml application_flowchart
 start
-:Application Starts\n(Init SQLite DB & Seed if Empty);
-:User Loads Sample Data or\nEnters Courses, Instructors,\nRooms, Sections & Time Slots;
-:Validate Input Data\n(Pydantic + Domain Pre-check);
-if (Inputs Valid?) then (No)
-  :Display Input Validation\nErrors to User;
-  stop
-else (Yes)
+:Start application;
+:Initialize existing SQLite tables\nwithout replacing saved schedules;
+:Provision configured example accounts\nonly when their emails do not exist;
+:Display sign-in / viewer sign-up;
+if (Sign-up or sign-in?) then (Sign-up)
+  :Validate name, email and password;
+  :Create viewer account only\n(public input cannot select admin);
+  if (Email already registered?) then (Yes)
+    :Return conflict and keep account unchanged;
+    stop
+  else (No)
+    :Create viewer session;
+  endif
+else (Sign-in)
+  :Verify salted password hash;
+  if (Account active and password valid?) then (Yes)
+    :Issue random 12-hour bearer session;
+    :Store session-token digest in SQLite;
+  else (No)
+    :Show generic sign-in error;
+    stop
+  endif
 endif
 
-:Invoke OR-Tools CP-SAT\nScheduling Engine\n(Hard Constraints + Soft Strategy);
-:Evaluate Hard Constraints\n(C1-C6 & Partial Time Overlaps);
-if (Feasible Schedule Found?) then (No)
-  :Report INFEASIBLE Status\n& Diagnostic Explanations;
-  stop
-else (Yes)
+:Restore authenticated account and role;
+if (Admin account?) then (Yes)
+  :Allow academic setup,\ntimetable generation, editing,\napproval and configuration;
+else (Viewer account)
+  :Allow dashboard, published schedules,\nconflict reports and CSV/PDF downloads;
 endif
 
-:Run Independent Conflict\nValidation Engine (ConstraintValidator);
-if (Validation Passed\n(0 Conflicts)?) then (No)
-  :Flag Version INVALID\nDisplay Conflict Report;
-else (Yes)
-  :Display Weekly / Filtered\nTimetable Grid + Quality Score;
-  repeat
-    :Optional User Action;
-    if (Edit Entry Manually\nor Confirm AI Suggestion?) then (Yes)
-      :Validate Proposed Change\nAgainst All 6 Constraints;
-      if (Change Valid?) then (No)
-        :Reject Edit & Display\nConflict Details;
-      else (Yes)
-        :Persist Updated Entry\nRe-validate Timetable;
-      endif
-    else (No)
-    endif
-  repeat while (More Edits?) is (Yes)
-
-  :Save Timetable Version\n(Eligible for Approval Only if Valid);
-  :Export Timetable to\nCSV or PDF;
+:Send authenticated request to business API;
+if (Request is read-only?) then (Yes)
+  :Return requested data or export;
+else (Write request)
+  if (Authenticated role is admin?) then (Yes)
+    :Apply the requested timetable operation;
+  else (No)
+    :Reject request with HTTP 403;\nNo schedule data is changed;
+  endif
 endif
+
+if (Admin generates or edits schedule?) then (Yes)
+  :Run CP-SAT solver and independent C1-C6 validator;
+  if (Schedule is feasible and valid?) then (Yes)
+    :Save validated timetable version;
+  else (No)
+    :Display infeasibility or conflict details;\nBlock approval;
+  endif
+else (No)
+  :View, filter or download published schedule;
+endif
+
+:Sign out and revoke current session;
 stop
 @enduml

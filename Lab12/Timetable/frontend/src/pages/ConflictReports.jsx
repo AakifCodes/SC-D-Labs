@@ -4,6 +4,7 @@ import { timetableApi, settingsApi, extractErrorMessage } from '../services/api'
 import { PageHeader, Badge, LoadingSpinner, EmptyState } from '../components/UI'
 import { conflictTypeLabel } from '../utils/formatters'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
 
 export default function ConflictReports() {
   const [timetable, setTimetable] = useState(null)
@@ -11,6 +12,7 @@ export default function ConflictReports() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const toast = useToast()
+  const { isAdmin } = useAuth()
 
   const loadActive = async () => {
     try {
@@ -73,7 +75,7 @@ export default function ConflictReports() {
       <PageHeader
         title="Conflict Reports"
         description="Independent validation report checking all six mandatory hard constraints and partial time-interval overlaps."
-        actions={
+        actions={isAdmin ? (
           <>
             <button onClick={loadConflictDemo} disabled={busy} className="btn-secondary">
               <FlaskConical className="w-4 h-4" /> Load Demo Conflicts
@@ -84,7 +86,7 @@ export default function ConflictReports() {
               </button>
             )}
           </>
-        }
+        ) : null}
       />
 
       {!timetable || !report ? (

@@ -54,7 +54,8 @@ def main() -> None:
     print("  Press Ctrl+C in this window to stop the server.")
     print("=" * 64)
 
-    threading.Thread(target=_open_browser_when_ready, args=(url,), daemon=True).start()
+    if settings.open_browser:
+        threading.Thread(target=_open_browser_when_ready, args=(url,), daemon=True).start()
     try:
         uvicorn.run(app, host=host, port=port, log_level="warning")
     except KeyboardInterrupt:

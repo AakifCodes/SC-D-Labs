@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0\..\frontend"
 echo Building production React frontend...
-call npm run build
+node node_modules\vite\bin\vite.js build
 if errorlevel 1 (
     echo [ERROR] Frontend build failed!
     exit /b 1

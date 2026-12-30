@@ -3,28 +3,37 @@ left to right direction
 skinparam packageStyle rectangle
 skinparam actorStyle awesome
 
-actor "Academic Administrator\n/ Scheduler" as Admin
-actor "Department Head\n/ Reviewer" as Reviewer
-actor "AI Provider\n(LLM / Fallback)" as AIProvider
+actor Visitor
+actor "Student / Teacher\n<<viewer>>" as Viewer
+actor "Academic Administrator\n<<admin>>" as Admin
 
 rectangle "Smart University Timetable Generator" {
-  usecase "UC01: Manage Courses" as UC01
-  usecase "UC02: Manage Instructors\n& Availability" as UC02
-  usecase "UC03: Manage Classrooms" as UC03
-  usecase "UC04: Manage Student Sections" as UC04
-  usecase "UC05: Configure Scheduling\nDays & Time Slots" as UC05
-  usecase "UC06: Generate Timetable\nAutomatically (CP-SAT)" as UC06
-  usecase "UC07: View Weekly / Filtered\nTimetables" as UC07
-  usecase "UC08: Edit Timetable Entry" as UC08
-  usecase "UC09: Validate Timetable\n& View Conflict Report" as UC09
-  usecase "UC10: Save, Approve &\nRestore Versions" as UC10
-  usecase "UC11: Export Timetable\n(CSV / PDF)" as UC11
-  usecase "UC12: Use AI Timetable\nAssistant" as UC12
-  usecase "UC13: Load Demo Scenarios\n/ Reset Sample Data" as UC13
+  usecase "UC01: Sign in with email\nand password" as UC01
+  usecase "UC02: Sign up\n(viewer account only)" as UC02
+  usecase "UC03: Sign out and\nrevoke session" as UC03
+  usecase "UC04: View dashboard" as UC04
+  usecase "UC05: View and filter\nweekly timetable" as UC05
+  usecase "UC06: Review conflict reports" as UC06
+  usecase "UC07: Download CSV/PDF\nschedule exports" as UC07
+  usecase "UC08: Manage courses,\ninstructors, rooms, sections" as UC08
+  usecase "UC09: Configure time slots\nand application settings" as UC09
+  usecase "UC10: Generate and\nedit timetable" as UC10
+  usecase "UC11: Validate, approve\nand restore schedules" as UC11
+  usecase "UC12: Use AI timetable\nassistant" as UC12
+  usecase "UC13: Load or reset\ndemo scheduling data" as UC13
+  usecase "Verify authenticated\nsession" as UC14
+  usecase "Enforce administrator\nrole for every write request" as UC15
 }
 
+Visitor --> UC01
+Visitor --> UC02
+Viewer --> UC01
+Viewer --> UC03
+Viewer --> UC04
+Viewer --> UC05
+Viewer --> UC06
+Viewer --> UC07
 Admin --> UC01
-Admin --> UC02
 Admin --> UC03
 Admin --> UC04
 Admin --> UC05
@@ -37,13 +46,19 @@ Admin --> UC11
 Admin --> UC12
 Admin --> UC13
 
-Reviewer --> UC07
-Reviewer --> UC09
-Reviewer --> UC11
-
-UC06 ..> UC09 : <<include>>
-UC08 ..> UC09 : <<include>>
-UC10 ..> UC09 : <<include>>
-UC12 ..> UC09 : <<include>>
-UC12 --> AIProvider
+UC03 ..> UC14 : <<include>>
+UC04 ..> UC14 : <<include>>
+UC05 ..> UC14 : <<include>>
+UC06 ..> UC14 : <<include>>
+UC07 ..> UC14 : <<include>>
+UC08 ..> UC15 : <<include>>
+UC09 ..> UC15 : <<include>>
+UC10 ..> UC15 : <<include>>
+UC11 ..> UC15 : <<include>>
+UC12 ..> UC15 : <<include>>
+UC13 ..> UC15 : <<include>>
+note bottom of UC02
+  Public registration cannot create
+  or promote an administrator.
+end note
 @enduml
