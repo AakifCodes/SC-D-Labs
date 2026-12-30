@@ -55,3 +55,4 @@ backend/static/
 *.swo
 .DS_Store
 Thumbs.db
+.exe
